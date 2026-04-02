@@ -78,11 +78,86 @@ news-aggregator-skill/
 | ✍️ Essays | Paul Graham, Wait But Why, James Clear, Farnam Street, Scott Young, Dan Koe |
 | 🔍 Dynamic | Auto-discovered RSS/API sources (persisted in `data/learned_sources.json`) |
 
+### ⌨️ Windows Quick Commands (PowerShell & CMD)
+
+Set up one-word shortcuts so you never have to type a full prompt again.
+
+**Step 1 — Create shortcut scripts** in a folder on your `PATH` (e.g. `C:\Users\<you>\bin\`):
+
+`今日简报.bat`
+```bat
+@echo off
+cd /d "C:\path\to\your\project"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "copilot --yolo -i '今日简报'"
+```
+
+`n.bat` — fetch any topic on demand
+```bat
+@echo off
+cd /d "C:\path\to\your\project"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "copilot --yolo -i '搜集今日关于 %* 的最新新闻'"
+```
+
+**Step 2 — Add folder to PATH** (run once in PowerShell):
+```powershell
+[Environment]::SetEnvironmentVariable("PATH", $env:PATH + ";C:\Users\<you>\bin", "User")
+```
+
+**Step 3 — Use from CMD or PowerShell:**
+```cmd
+今日简报          ← launches Copilot CLI with full auto-approve
+n 伊朗战争        ← any topic, no prompts needed
+n 比特币 美联储   ← multi-keyword search
+```
+
+> `--yolo` enables `--allow-all-tools --allow-all-paths --allow-all-urls`, so no confirmation prompts appear during the session.
+
+---
+
+### ⏰ Automated Daily Report (Windows Task Scheduler)
+
+Generate a report every morning at 9 AM without opening anything manually.
+
+**Step 1 — Create `daily-report.bat`:**
+```bat
+@echo off
+chcp 65001 >nul
+for /f "tokens=2 delims==" %%I in ('wmic os get localdatetime /value') do set dt=%%I
+set DATESTR=%dt:~0,4%-%dt:~4,2%-%dt:~6,2%
+set REPORT_FILE=C:\path\to\your\project\Report\%DATESTR%-今日简报.md
+
+cd /d "C:\path\to\your\project"
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "copilot --yolo -p '今日简报' --share '%REPORT_FILE%'"
+```
+
+**Step 2 — Register the scheduled task** (run once in PowerShell as Administrator):
+```powershell
+$action  = New-ScheduledTaskAction -Execute "C:\Users\<you>\bin\daily-report.bat"
+$trigger = New-ScheduledTaskTrigger -Daily -At "09:00AM"
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 30) -StartWhenAvailable
+Register-ScheduledTask -TaskName "DailyNewsReport" -Action $action -Trigger $trigger -Settings $settings -Force
+```
+
+**Step 3 — Manage the task:**
+```cmd
+:: Run immediately
+schtasks /run /tn "DailyNewsReport"
+
+:: Check status
+schtasks /query /tn "DailyNewsReport"
+
+:: Delete task
+schtasks /delete /tn "DailyNewsReport" /f
+```
+
+Reports are saved to `<project>\Report\YYYY-MM-DD-今日简报.md`.
+
+---
+
 ### 🔧 Direct Script Usage
 
 ```bash
-cd ~/.copilot/skills/news-aggregator-skill
-
 # Fetch specific sources with keyword filter
 python scripts/fetch_news.py --source wallstreetcn,hackernews --keyword "AI,LLM"
 
@@ -93,7 +168,7 @@ python scripts/daily_briefing.py --profile finance
 python scripts/registry_manager.py --list
 ```
 
-Reports are saved to `AiNewGo/Report/YYYY-MM-DD/` by default.
+Reports are saved to `<project-root>/Report/YYYY-MM-DD/` by default.
 
 ### 📋 Requirements
 
@@ -177,11 +252,86 @@ news-aggregator-skill/
 | ✍️ 深度文章 | Paul Graham、Wait But Why、James Clear、Farnam Street、Scott Young、Dan Koe |
 | 🔍 动态发现 | 自动发现的 RSS/API 源（保存于 `data/learned_sources.json`） |
 
+### ⌨️ Windows 快捷调用（PowerShell & CMD）
+
+一次配置，一个词触发，CMD 和 PowerShell 均支持。
+
+**第一步 — 在 PATH 目录（如 `C:\Users\你的用户名\bin\`）创建快捷脚本：**
+
+`今日简报.bat`
+```bat
+@echo off
+cd /d "C:\你的项目路径"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "copilot --yolo -i '今日简报'"
+```
+
+`n.bat` — 任意话题随时查询
+```bat
+@echo off
+cd /d "C:\你的项目路径"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "copilot --yolo -i '搜集今日关于 %* 的最新新闻'"
+```
+
+**第二步 — 将目录加入 PATH（只需执行一次）：**
+```powershell
+[Environment]::SetEnvironmentVariable("PATH", $env:PATH + ";C:\Users\你的用户名\bin", "User")
+```
+
+**第三步 — 在任意 CMD 或 PowerShell 窗口直接使用：**
+```cmd
+今日简报          ← 自动启动 Copilot CLI，全程无需确认
+n 伊朗战争        ← 任意话题，一行命令
+n 比特币 美联储   ← 多关键词搜索
+```
+
+> `--yolo` 等价于 `--allow-all-tools --allow-all-paths --allow-all-urls`，运行全程自动授权，无需手动点确认。
+
+---
+
+### ⏰ 每日自动生成报告（Windows 任务计划程序）
+
+每天早上 9 点自动抓取、生成报告、保存文件，无需打开任何窗口。
+
+**第一步 — 创建 `daily-report.bat`：**
+```bat
+@echo off
+chcp 65001 >nul
+for /f "tokens=2 delims==" %%I in ('wmic os get localdatetime /value') do set dt=%%I
+set DATESTR=%dt:~0,4%-%dt:~4,2%-%dt:~6,2%
+set REPORT_FILE=C:\你的项目路径\Report\%DATESTR%-今日简报.md
+
+cd /d "C:\你的项目路径"
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "copilot --yolo -p '今日简报' --share '%REPORT_FILE%'"
+```
+
+**第二步 — 注册计划任务（在 PowerShell 中执行一次即可）：**
+```powershell
+$action  = New-ScheduledTaskAction -Execute "C:\Users\你的用户名\bin\daily-report.bat"
+$trigger = New-ScheduledTaskTrigger -Daily -At "09:00AM"
+$settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit (New-TimeSpan -Minutes 30) -StartWhenAvailable
+Register-ScheduledTask -TaskName "DailyNewsReport" -Action $action -Trigger $trigger -Settings $settings -Force
+```
+
+**第三步 — 管理任务：**
+```cmd
+:: 立即手动触发一次
+schtasks /run /tn "DailyNewsReport"
+
+:: 查看任务状态
+schtasks /query /tn "DailyNewsReport"
+
+:: 删除任务
+schtasks /delete /tn "DailyNewsReport" /f
+```
+
+报告保存至 `<项目根目录>\Report\YYYY-MM-DD-今日简报.md`。
+
+---
+
 ### 🔧 直接调用脚本
 
 ```bash
-cd ~/.copilot/skills/news-aggregator-skill
-
 # 指定源 + 关键词抓取
 python scripts/fetch_news.py --source wallstreetcn,hackernews --keyword "AI,大模型"
 
@@ -192,7 +342,7 @@ python scripts/daily_briefing.py --profile finance
 python scripts/registry_manager.py --list
 ```
 
-报告默认保存至 `AiNewGo/Report/YYYY-MM-DD/`。
+报告默认保存至 `<项目根目录>/Report/YYYY-MM-DD/`。
 
 ### 📋 环境要求
 
